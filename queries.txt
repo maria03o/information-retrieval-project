@@ -1,0 +1,6 @@
+Q1 : larg languag model inform retriev rank
+Q2 : llm inform retriev rank
+Q3 : queri reformul inform retriev
+Q4 : rank document
+Q5 : optim recommend system llm leverag item metadat
+Q6 : inform retriev

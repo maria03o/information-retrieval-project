@@ -1,0 +1,1 @@
+Q1 : ( queri AND reformul ) OR ( languag AND model )
