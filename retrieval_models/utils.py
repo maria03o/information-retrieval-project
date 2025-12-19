@@ -152,3 +152,110 @@ def compute_avgdl(doc_vocab):
     """
     total_length = sum(sum(d.values()) for d in doc_vocab.values())
     return total_length / len(doc_vocab)
+
+
+from .vsm import vsm
+from .lsi import lsi
+from .bir import bir
+from .bm25 import bm25
+from .language_models import (
+    lm_mle, lm_laplace, lm_jelinek, lm_dirichlet
+)
+
+def run_model(
+    model_name,
+    inverted_index,
+    doc_term,
+    queries,
+    relevance=None,
+    params={},
+    qid=None  # <-- optional single query ID
+):
+    """
+    Runs a retrieval model and returns rankings:
+    { qid: [(doc_id, score), ...] }
+    """
+
+    # If qid is provided, select only that query
+    if qid is not None:
+        queries = {qid: queries[qid]}
+        if relevance is not None:
+            relevance = {qid: relevance[qid]}
+
+    if model_name == "vsm":
+        return {
+            qid: vsm(inverted_index, doc_term, q, sim=params.get("sim", "cosine"))
+            for qid, q in queries.items()
+        }
+
+    elif model_name == "lsi":
+        sims, _, _ = lsi(inverted_index, queries, k=params.get("k", 100))
+        return {qid: list(sims[qid].items()) for qid in sims}
+
+    elif model_name == "bir_binary_no_rel":
+        return bir(
+            inverted_index,
+            doc_term,
+            queries,
+            relevance=None,
+            mode="binary",
+            use_relevance=False
+        )
+
+    elif model_name == "bir_binary_rel":
+        return bir(
+            inverted_index,
+            doc_term,
+            queries,
+            relevance=relevance,
+            mode="binary",
+            use_relevance=True
+        )
+
+    elif model_name == "bir_extended_no_rel":
+        return bir(
+            inverted_index,
+            doc_term,
+            queries,
+            relevance=None,
+            mode="extended",
+            use_relevance=False
+        )
+
+    elif model_name == "bir_extended_rel":
+        return bir(
+            inverted_index,
+            doc_term,
+            queries,
+            relevance=relevance,
+            mode="extended",
+            use_relevance=True
+        )
+
+    elif model_name == "bm25":
+        return bm25(
+            inverted_index,
+            doc_term,
+            queries,
+            k1=params.get("k1", 1.2),
+            b=params.get("b", 0.75)
+        )
+
+    elif model_name == "lm_mle":
+        return lm_mle(doc_term, queries)
+
+    elif model_name == "lm_laplace":
+        return lm_laplace(doc_term, queries)
+
+    elif model_name == "lm_jelinek":
+        return lm_jelinek(
+            doc_term,
+            queries,
+            lam=params.get("lam", 0.2)
+        )
+
+    elif model_name == "lm_dirichlet":
+        return lm_dirichlet(doc_term, queries)
+
+    else:
+        raise ValueError(f"Unknown model: {model_name}")

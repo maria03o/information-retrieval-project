@@ -1,17 +1,24 @@
 from helpers.load import *
-from retrieval_models import *
-from retrieval_models.utils import *
+from retrieval_models import run_model
+
+
+def print_top10(model_name, rankings, qid):
+    print(f"\nTesting {model_name} on Query {qid}")
+    print(f"{'Rank':<5} {'DocID':<10} {'Score':<15}")
+    print("-" * 35)
+
+    for rank, (doc_id, score) in enumerate(rankings[qid][:10], start=1):
+        print(f"{rank:<5} {doc_id:<10} {score:<15.6f}")
 
 
 if __name__ == "__main__":
+    # ----------------------
     # Load data
+    # ----------------------
     doc_term = load_doc_term_csv('./data/doc_term.csv')
     inverted_index = load_inverted_index_csv('./data/inverted_index.csv')
     queries = load_preprocessed_queries_csv('./data/queries.csv')
     relevance = load_relevance_csv('./data/relevance.csv')
-    
-    
-    W, _, _ = build_binary_matrix(doc_term)
 
     print(f"Loaded {len(doc_term)} documents")
     print(f"Loaded {len(inverted_index)} terms in inverted index")
@@ -19,165 +26,136 @@ if __name__ == "__main__":
     print(f"Loaded relevance judgments for {len(relevance)} queries")
 
     # ----------------------
-    # VSM Test
+    # Use first query only
     # ----------------------
     first_qid = list(queries.keys())[0]
-    processed_query = queries[first_qid]
-
-    print(f"\nTesting VSM on Query {first_qid}: {' '.join(processed_query)}")
-
-    ranked_results = vsm(inverted_index, doc_term, processed_query, sim='cosine')
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(ranked_results[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
 
     # ----------------------
-    # LSI Test
+    # VSM
     # ----------------------
-    print(f"\nTesting LSI on Query {first_qid}: {' '.join(processed_query)}")
-
-    single_query = {first_qid: processed_query}
-    lsi_similarities, terms, docs = lsi(inverted_index, single_query, k=100)
-    lsi_results = lsi_similarities[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(list(lsi_results.items())[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
-
-    # ----------------------
-    # BIR Test
-    # ----------------------
-    print(f"\nTesting BIR (Binary, no relevance) on Query {first_qid}: {' '.join(processed_query)}")
-
-    bir_rankings = bir(
-        inverted_index, 
-        doc_term, 
-        {first_qid: processed_query}, 
-        relevance=None, 
-        mode="binary", 
-        use_relevance=False
+    rankings = run_model(
+        model_name="vsm",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        params={"sim": "cosine"},
+        qid=first_qid
     )
-    bir_results = bir_rankings[first_qid]
+    print_top10("VSM", rankings, first_qid)
 
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(bir_results[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
-
-
-    print(f"\nTesting BIR (Extended, no relevance) on Query {first_qid}: {' '.join(processed_query)}")
-
-    bir_rankings = bir(
-        inverted_index, 
-        doc_term, 
-        {first_qid: processed_query}, 
-        relevance=None, 
-        mode="extended", 
-        use_relevance=False
+    # ----------------------
+    # LSI
+    # ----------------------
+    rankings = run_model(
+        model_name="lsi",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        params={"k": 100},
+        qid=first_qid
     )
-    bir_results = bir_rankings[first_qid]
+    print_top10("LSI", rankings, first_qid)
 
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(bir_results[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
-    
-
-    print(f"\nTesting BIR (Boolean, with relevance) on Query {first_qid}: {' '.join(processed_query)}")
-
-    bir_rankings = bir(
-        inverted_index, 
-        doc_term, 
-        {first_qid: processed_query}, 
-        relevance=relevance,   # pass the relevance judgments
-        mode="boolean",       
-        use_relevance=True     # use relevance feedback
+    # ----------------------
+    # BIR Binary (No Relevance)
+    # ----------------------
+    rankings = run_model(
+        model_name="bir_binary_no_rel",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        qid=first_qid
     )
+    print_top10("BIR Binary (No Rel)", rankings, first_qid)
 
-    bir_results = bir_rankings[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(bir_results[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
-
-
-    print(f"\nTesting BIR (Extended, with relevance) on Query {first_qid}: {' '.join(processed_query)}")
-
-    bir_rankings = bir(
-        inverted_index, 
-        doc_term, 
-        {first_qid: processed_query}, 
-        relevance=relevance,   # pass the relevance judgments
-        mode="extended",       
-        use_relevance=True     # use relevance feedback
+    # ----------------------
+    # BIR Extended (No Relevance)
+    # ----------------------
+    rankings = run_model(
+        model_name="bir_extended_no_rel",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        qid=first_qid
     )
-
-    bir_results = bir_rankings[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(bir_results[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
-
-    
-    # ----------------------
-    # BM25 Test
-    # ----------------------
-    print(f"\nTesting BM25 on Query {first_qid}: {' '.join(processed_query)}")
-
-    bm25_rankings = bm25(inverted_index, doc_term, {first_qid: processed_query}, k1=1.5, b=0.75)
-    bm25_results = bm25_rankings[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<10}")
-    print("-" * 30)
-    for rank, (doc_id, score) in enumerate(bm25_results[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<10.4f}")
-
+    print_top10("BIR Extended (No Rel)", rankings, first_qid)
 
     # ----------------------
-    # LM MLE
+    # BIR Binary (With Relevance)
     # ----------------------
-    print(f"\nTesting LM MLE on Query {first_qid}")
-    ranking_mle = lm_mle(doc_term, {first_qid: processed_query})[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<15}")
-    print("-" * 35)
-    for rank, (doc_id, score) in enumerate(ranking_mle[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<15.6f}")
-
-    # ----------------------
-    # LM Laplace
-    # ----------------------
-    print(f"\nTesting LM Laplace on Query {first_qid}")
-    ranking_lap = lm_laplace(doc_term, {first_qid: processed_query})[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<15}")
-    print("-" * 35)
-    for rank, (doc_id, score) in enumerate(ranking_lap[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<15.6f}")
+    rankings = run_model(
+        model_name="bir_binary_rel",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        relevance=relevance,
+        qid=first_qid
+    )
+    print_top10("BIR Binary (Rel)", rankings, first_qid)
 
     # ----------------------
-    # LM Jelinek-Mercer
+    # BIR Extended (With Relevance)
     # ----------------------
-    print(f"\nTesting LM Jelinek-Mercer on Query {first_qid}")
-    ranking_jm = lm_jelinek(doc_term, {first_qid: processed_query})[first_qid]
-
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<15}")
-    print("-" * 35)
-    for rank, (doc_id, score) in enumerate(ranking_jm[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<15.6f}")
+    rankings = run_model(
+        model_name="bir_extended_rel",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        relevance=relevance,
+        qid=first_qid
+    )
+    print_top10("BIR Extended (Rel)", rankings, first_qid)
 
     # ----------------------
-    # LM Dirichlet
+    # BM25
     # ----------------------
-    print(f"\nTesting LM Dirichlet on Query {first_qid}")
-    ranking_dir = lm_dirichlet(doc_term, {first_qid: processed_query})[first_qid]
+    rankings = run_model(
+        model_name="bm25",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries,
+        params={"k1": 1.5, "b": 0.75},
+        qid=first_qid
+    )
+    print_top10("BM25", rankings, first_qid)
 
-    print(f"{'Rank':<5} {'DocID':<10} {'Score':<15}")
-    print("-" * 35)
-    for rank, (doc_id, score) in enumerate(ranking_dir[:10], start=1):
-        print(f"{rank:<5} {doc_id:<10} {score:<15.6f}")
+    # ----------------------
+    # Language Models
+    # ----------------------
+    rankings = run_model(
+        "lm_mle",
+        inverted_index,
+        doc_term,
+        queries,
+        qid=first_qid
+    )
+    print_top10("LM MLE", rankings, first_qid)
+
+    rankings = run_model(
+        "lm_laplace",
+        inverted_index,
+        doc_term,
+        queries,
+        qid=first_qid
+    )
+    print_top10("LM Laplace", rankings, first_qid)
+
+    rankings = run_model(
+        "lm_jelinek",
+        inverted_index,
+        doc_term,
+        queries,
+        params={"lam": 0.2},
+        qid=first_qid
+    )
+    print_top10("LM Jelinek-Mercer", rankings, first_qid)
+
+    rankings = run_model(
+        "lm_dirichlet",
+        inverted_index,
+        doc_term,
+        queries,
+        qid=first_qid
+    )
+    print(rankings)
+    print_top10("LM Dirichlet", rankings, first_qid)

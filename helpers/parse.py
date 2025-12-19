@@ -3,7 +3,7 @@ def parse_medline_docs(path):
     doc_id = None
     buffer = []
 
-    with open(path, "r", encoding="latin-1") as f:
+    with open(path, "r") as f:
         for line in f:
             line = line.strip()
 
@@ -67,11 +67,9 @@ def parse_medline_rel(path):
 
             qid = int(parts[0])
             doc_id = int(parts[2])
-            relevance = int(parts[3])
 
-            if relevance > 0:  # only consider relevant documents
-                if qid not in rels:
-                    rels[qid] = set()
-                rels[qid].add(doc_id)
+            if qid not in rels:
+                rels[qid] = set()
+            rels[qid].add(doc_id)
 
     return rels
