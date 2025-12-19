@@ -1,7 +1,0 @@
-Q1 : large language models for information retrieval and ranking
-Q2 : LLM for information retrieval and Ranking
-Q3 : query Reformulation in information retrieval
-Q4 : ranking Documents
-Q5 : Optimizing recommendation systems with LLMs by leveraging item metadat
-Q6 : What is information retrieval
-    
