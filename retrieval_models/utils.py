@@ -259,3 +259,18 @@ def run_model(
 
     else:
         raise ValueError(f"Unknown model: {model_name}")
+
+model_key_to_name = {
+    "vsm": "Vector Space Model",
+    "lsi": "Latent Semantic Indexing",
+    "bir_binary_no_rel": "Binary Independence Model, No Relevance)",
+    "bir_binary_rel": "Binary Independence Model, With Relevance)",
+    "bir_extended_no_rel": "Binary Independence Model, No Relevance)",
+    "bir_extended_rel": "Binary Independence Model, With Relevance)",
+    "bm25": "BM25",
+    "lm_mle": "Maximum Likelihood Language Model",
+    "lm_laplace": "Laplace Smoothing",
+    "lm_jelinek": "Jelinek-Mercer Smoothing",
+    "lm_dirichlet": "Dirichlet Smoothing",
+}
+model_name_to_key = {v: k for k, v in model_key_to_name.items()}

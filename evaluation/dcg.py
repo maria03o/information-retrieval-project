@@ -30,7 +30,7 @@ def dcg_at_k(ranking, relevant_docs, k=20):
     return dcg
 
 
-def dcg_at_k_all(model_rankings, relevants, k=20):
+def dcg_at_k_all(rankings, relevant_docs, k=20):
     """
     Calculate DCG@k for all queries.
     
@@ -44,11 +44,9 @@ def dcg_at_k_all(model_rankings, relevants, k=20):
     """
     results = {}
     
-    for qid in sorted(model_rankings.keys()):
-        if qid in relevants:
-            ranking = model_rankings[qid]
-            relevant_docs = relevants[qid]
-            dcg = dcg_at_k(ranking, relevant_docs, k)
-            results[qid]=dcg
+    for qid, ranking in rankings.items():
+        rel_docs = relevant_docs.get(qid, set())
+        p = dcg_at_k(ranking, rel_docs, k)
+        results[qid] = p
     
     return results
