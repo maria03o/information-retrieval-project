@@ -110,11 +110,76 @@ def test_mean_average_precision():
     print()  
 
 
+def test_interpolated_ap_single_query():
+    """Test Interpolated AP for a single query"""
+    print("=" * 60)
+    print("TEST 4: Interpolated AP (IAP) for Single Query")
+    print("=" * 60)
+    
+    # Load actual data
+    doc_term = load_doc_term_csv('./data/doc_term.csv')
+    inverted_index = load_inverted_index_csv('./data/inverted_index.csv')
+    queries = load_preprocessed_queries_csv('./data/queries.csv')
+    relevance = load_relevance_csv('./data/relevance.csv')
+
+    # Run a model
+    rankings = run_model(
+        model_name="lm_dirichlet",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries
+    )
+
+    # Test single query Interpolated AP
+    first_qid = list(queries.keys())[0]
+    relevant_docs = relevance[first_qid]
+    iap = interpolated_avg_precision(rankings[first_qid], relevant_docs)
+    
+    print(f"Query ID: {first_qid}")
+    print(f"Interpolated Average Precision (IAP): {iap:.4f}")
+    print()
+
+
+def test_interpolated_map():
+    """Test Interpolated MAP"""
+    print("=" * 60)
+    print("TEST 5: Interpolated Mean Average Precision (Interpolated MAP)")
+    print("=" * 60)
+    
+    # Load actual data
+    doc_term = load_doc_term_csv('./data/doc_term.csv')
+    inverted_index = load_inverted_index_csv('./data/inverted_index.csv')
+    queries = load_preprocessed_queries_csv('./data/queries.csv')
+    relevance = load_relevance_csv('./data/relevance.csv')
+
+    # Run a model
+    rankings = run_model(
+        model_name="lm_dirichlet",
+        inverted_index=inverted_index,
+        doc_term=doc_term,
+        queries=queries
+    )
+
+    # Calculate Interpolated MAP
+    imap_score = interpolated_mean_avg_precision(rankings, relevance)
+    
+    print(f"Model: LM Dirichlet")
+    print(f"Interpolated Mean Average Precision (Interpolated MAP): {imap_score:.4f}")
+    print()
+
+
+
+
+
 def main():
-    """Run  tests"""
+    """Run all tests"""
     test_map_single_query()
     test_ap_all()
     test_mean_average_precision()
+    test_interpolated_ap_single_query()
+    test_interpolated_map()
+    #test_gain_percentage()
+    #test_gain_percentage_multiple()
     
     print("=" * 60)
     print("All tests completed!")
@@ -122,7 +187,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()    
+    main()   
 
 
 
