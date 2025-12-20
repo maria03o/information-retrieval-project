@@ -1,4 +1,4 @@
-from .precision import precision
+from .precision import precision, precision_all
 # from .recall import recall
 # from .f1 import f1_score
 # from .precision_recall_curve import precision_recall_curve
@@ -11,3 +11,4 @@ from .precision import precision
 # from .ndcg import ndcg_at_k
 # from .gain import gain
 # from .utils import *
+from .utils import all_metrics, Metrics

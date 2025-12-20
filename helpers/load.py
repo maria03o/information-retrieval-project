@@ -1,6 +1,6 @@
 import csv
 from collections import defaultdict
-
+import pickle
 
 def load_doc_term_csv(filepath):
     """
@@ -88,3 +88,13 @@ def load_rankings_csv(filepath):
             rankings[qid].append((doc_id, score))
 
     return dict(rankings)
+
+def load_all_results():
+    """
+    Load all results from a pickle file.
+
+    :return: dict mapping model names to Result objects
+    """
+    with open("results_summary.pkl", "rb") as f:
+        results = pickle.load(f)
+    return results
