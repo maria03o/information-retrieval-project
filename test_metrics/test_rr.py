@@ -69,7 +69,7 @@ def main():
     
     # Display results for all queries
     total_rr = 0.0
-    for qid, rr_score in results:
+    for qid, rr_score in results.items():
         print(f"Query {qid}: RR = {rr_score:.4f}")
         total_rr += rr_score
     
@@ -80,7 +80,7 @@ def main():
     print("=" * 70)
     
     # Show summary statistics
-    rr_values = [rr for _, rr in results]
+    rr_values = [rr for _, rr in results.items()]
     max_rr = max(rr_values)
     min_rr = min(rr_values)
     perfect_queries = sum(1 for rr in rr_values if rr == 1.0)
