@@ -1,6 +1,6 @@
 # TODO: Implement dcg metric functions
 import math
-def dcg_at_k(ranking, relevant_docs, k=20):
+def dcg_at_k(ranking, k=20):
     """
     Compute Discounted Cumulative Gain at k for a single query.
     
@@ -15,38 +15,36 @@ def dcg_at_k(ranking, relevant_docs, k=20):
     if not ranking:
         return 0.0
     
-    # Extract only doc_ids
-    ranked_doc_ids = [doc_id for doc_id, _ in ranking]
-    
     # Calculate DCG@k
+    # Formula: score_1 + sum(score_i / log2(i)) for i from 2 to k
+    # where i is the rank (1-indexed position)
     dcg = 0.0
-    for i in range(min(k, len(ranked_doc_ids))):
-        doc_id = ranked_doc_ids[i]
-        if doc_id in relevant_docs:
-            # rel = 1 if relevant, 0 otherwise
-            # DCG formula: sum(rel_i / log2(i + 2)) where i starts at 0
-            dcg += 1.0 / (math.log2(i + 2))
+    
+    for rank, (doc_id, score) in enumerate(ranking[:k], start=1):
+        if rank == 1:  # Position 1
+            dcg += score
+        else:  # Position 2 to k
+            dcg += score / math.log2(rank)
     
     return dcg
 
 
-def dcg_at_k_all(rankings, relevant_docs, k=20):
+def dcg_at_k_all(rankings, k=20):
     """
     Calculate DCG@k for all queries.
     
     Args:
-        model_rankings (dict): {query_id: [(doc_id, score), ...]} for all queries
-        relevants (dict): {query_id: set of relevant doc_ids} for all queries
+        rankings (dict): {query_id: [(doc_id, score), ...]} for all queries
+        relevant_docs (dict): {query_id: set of relevant doc_ids} for all queries
         k (int): Cutoff position (default=20)
     
     Returns:
-        dict: {query_id: rr_score} for all queries
+        dict: {query_id: dcg_score} for all queries
     """
     results = {}
     
     for qid, ranking in rankings.items():
-        rel_docs = relevant_docs.get(qid, set())
-        p = dcg_at_k(ranking, rel_docs, k)
-        results[qid] = p
+        dcg = dcg_at_k(ranking,k)
+        results[qid] = dcg
     
     return results

@@ -31,7 +31,7 @@ def main():
     ranking = model_rankings[first_qid]
     relevant_docs = relevants[first_qid]
     
-    dcg = dcg_at_k(ranking, relevant_docs, k=20)
+    dcg = dcg_at_k(ranking, k=20)
     print(f"\nDCG@20 for Query {first_qid}: {dcg:.4f}")
     
     # Show details for first query
@@ -50,7 +50,7 @@ def main():
     print("DCG@20 for all queries:")
     print("=" * 70)
     
-    results = dcg_at_k_all(model_rankings, relevants, k=20)
+    results = dcg_at_k_all(model_rankings, k=20)
     
     # Display results for all queries
     total_dcg = 0.0
