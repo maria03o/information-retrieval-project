@@ -1,7 +1,7 @@
 
 import streamlit as st
 from helpers.to_dataframe import metric_to_dataframe, inverted_metric_to_dataframe
-
+from evaluation import metric_key_to_name, metric_name_to_key
 
 def display_all_metrics(st, metrics):
     """
@@ -27,16 +27,14 @@ def main_cached(st, inverted_all_results):
         - Each table has the metric values for all the models
     """
 
-    tab_names = ["Precision", "Reciprocal Rank", "DCG at k"]
+    tab_names = metric_name_to_key.keys()
     tabs = st.tabs(tab_names)
 
-    metric_names = ["precision", "reciprocal_rank", "dcg_at_k"]
-
-    for tab, tab_name, metric_name in zip(tabs, tab_names, metric_names):
+    for tab, tab_name in zip(tabs, tab_names):
         with tab:
             st.subheader(f"{tab_name} Comparison")
-            metric_dict = inverted_all_results[metric_name]
+            metric_dict = inverted_all_results[metric_name_to_key[tab_name]]
             for query_id, model_metrics in metric_dict.items():
                 st.write(f"#### Query: {query_id}")
-                df = inverted_metric_to_dataframe({query_id: model_metrics})
+                df = inverted_metric_to_dataframe(model_metrics)
                 st.dataframe(df)

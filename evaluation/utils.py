@@ -35,3 +35,10 @@ def all_metrics(rankings, relevant_docs):
     metrics.dcg_at_k = dcg_at_k_all(rankings, relevant_docs)
 
     return metrics
+
+metric_key_to_name = {
+    'precision': 'Precision',
+    'reciprocal_rank': 'Reciprocal Rank',
+    'dcg_at_k': 'DCG at k',
+}
+metric_name_to_key = {v: k for k, v in metric_key_to_name.items()}

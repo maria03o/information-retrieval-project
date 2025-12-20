@@ -11,4 +11,4 @@ from .dcg import dcg_at_k, dcg_at_k_all
 # from .ndcg import ndcg_at_k
 # from .gain import gain
 # from .utils import *
-from .utils import all_metrics, Metrics
+from .utils import all_metrics, Metrics, metric_key_to_name, metric_name_to_key

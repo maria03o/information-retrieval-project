@@ -50,3 +50,4 @@ def get_sub_inverted_all_results(inverted_all_results, query_ids):
         sub_metric_dict = {qid: metric_dict[qid] for qid in query_ids}
         sub_inverted_all_results[metric_name] = sub_metric_dict
     return sub_inverted_all_results
+
