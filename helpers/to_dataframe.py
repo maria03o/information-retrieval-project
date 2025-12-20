@@ -75,7 +75,7 @@ def metric_to_dataframe(metrics):
     rows = []
     for query_id, metric_value in metrics.items():
         rows.append((query_id, metric_value))
-    df = pd.DataFrame(rows, columns=['query_id', 'metric_value'])
+    df = pd.DataFrame(rows, columns=['Query ID', 'Metric Value'])
     return df
 
 def inverted_metric_to_dataframe(inverted_metrics):

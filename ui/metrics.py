@@ -8,7 +8,7 @@ def display_all_metrics(st, metrics):
     """
     Docstring for display_table_metrics
     
-    :param matrics: a Metrics object containing all the evaluation metrics for a set of queries
+    :param matrics: (dict) {metric_key: {query_id: metric_value}}
     :return: None 
     """
     for metric_key, metric_value in metrics.items():

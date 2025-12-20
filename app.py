@@ -50,15 +50,12 @@ if __name__ == "__main__":
         selected_inverted_all_results = get_sub_inverted_all_results(inverted_all_results, selected_query_ids)
 
     with vsm_tab:
-        # vsm.main(st, doc_term, inverted_index, selected_queries, relevance)
         vsm.main_cached(st, selected_all_results['vsm'])
 
     with lsi_tab:
-        # lsi.main(st, doc_term, inverted_index, selected_queries, relevance)
         lsi.main_cached(st, selected_all_results['lsi'])
 
     with language_models_tab:
-        # language_models.main(st, doc_term, inverted_index, selected_queries, relevance)
         language_models.main_cached(
             st,
             selected_all_results['lm_mle'],
@@ -68,7 +65,6 @@ if __name__ == "__main__":
         )
 
     with bir_tab:
-        # bir.main(st, doc_term, inverted_index, selected_queries, relevance)
         bir.main_cached(
             st,
             selected_all_results['bir_binary_rel'],
