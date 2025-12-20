@@ -15,19 +15,26 @@ from helpers.to_dataframe import (
 )
 
 def main(st, doc_term, inverted_index, queries, relevance):
+
+    st.subheader("Queries Selection")
+    df = queries_to_dataframe(queries)
+    selection = st.dataframe(df, on_select="rerun", selection_mode="multi-row", hide_index=True)
+
+    if not selection.selection.rows:
+        selected_query_ids = df.iloc[:, 0].tolist()
+    else:
+        selected_query_ids = df.iloc[selection.selection.rows, 0].tolist()
+
     st.subheader("Direct Index (Document-Term Matrix)")
     st.dataframe(doc_term_to_dataframe(doc_term))
 
     st.subheader("Inverted Index (Term-Document Matrix)")
     st.dataframe(inverted_index_to_dataframe(inverted_index))
 
-    st.subheader("Queries")
-    st.dataframe(queries_to_dataframe(queries))
-
     st.subheader("Relevance Judgments")
     st.dataframe(relevance_to_dataframe(relevance))
 
-
+    return selected_query_ids
 
 if __name__ == "__main__":
     

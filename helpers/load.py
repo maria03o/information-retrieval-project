@@ -95,6 +95,16 @@ def load_all_results():
 
     :return: dict mapping model names to Result objects
     """
-    with open("results_summary.pkl", "rb") as f:
+    with open("all_results.pkl", "rb") as f:
         results = pickle.load(f)
     return results
+
+def load_inverted_all_results():
+    """
+    Load inverted all results from a pickle file.
+    
+    :return: dict mapping metric names to dicts mapping query IDs to each model's metric value.
+    """
+    with open("inverted_all_results.pkl", "rb") as f:
+        inverted_all_results = pickle.load(f)
+    return inverted_all_results

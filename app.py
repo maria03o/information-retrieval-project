@@ -1,9 +1,8 @@
 
 import streamlit as st
-from ui import data, vsm, lsi, bir, language_models
-from helpers.load import load_all_results
-from helpers.util import get_sub_all_results
-from helpers.to_dataframe import queries_to_dataframe
+from ui import data, vsm, lsi, bir, language_models, metrics
+from helpers.load import load_all_results, load_inverted_all_results
+from helpers.util import get_sub_all_results, get_sub_inverted_all_results
 
 from helpers.load import ( 
     load_relevance_csv, 
@@ -28,36 +27,27 @@ if __name__ == "__main__":
 
     # Load all cached results
     all_results = load_all_results()
+    inverted_all_results = load_inverted_all_results()
     doc_term = load_doc_term_csv('data/doc_term.csv')
     inverted_index = load_inverted_index_csv('data/inverted_index.csv')
     relevance = load_relevance_csv('data/relevance.csv')
     queries = load_preprocessed_queries_csv('data/queries.csv')
 
-    data_tab, vsm_tab, lsi_tab, bir_tab, language_models_tab = st.tabs([
+    data_tab, vsm_tab, lsi_tab, bir_tab, language_models_tab, metrics_comparison_tab = st.tabs([
         "Data Exploration",
         "Vector Space Model",
         "Latent Semantic Indexing",
         "Binary Independence Model",
         "Language Models",
+        "Mertrics Comparison",
     ])
     
 
     with data_tab:
-        df = queries_to_dataframe(queries)
-        selection = st.dataframe(
-            df,
-            on_select="rerun",
-            selection_mode="multi-row",
-            hide_index=True,
-        )
+        selected_query_ids = data.main(st, doc_term, inverted_index, queries, relevance)
 
-        if not selection.selection.rows:
-            selected_query_ids = df.iloc[:, 0].tolist()
-        else:
-            selected_query_ids = df.iloc[selection.selection.rows, 0].tolist()
         selected_all_results = get_sub_all_results(all_results, selected_query_ids)
-
-        data.main(st, doc_term, inverted_index, queries, relevance)
+        selected_inverted_all_results = get_sub_inverted_all_results(inverted_all_results, selected_query_ids)
 
     with vsm_tab:
         # vsm.main(st, doc_term, inverted_index, selected_queries, relevance)
@@ -76,7 +66,7 @@ if __name__ == "__main__":
             selected_all_results['lm_jelinek'],
             selected_all_results['lm_dirichlet'],
         )
-        
+
     with bir_tab:
         # bir.main(st, doc_term, inverted_index, selected_queries, relevance)
         bir.main_cached(
@@ -86,3 +76,6 @@ if __name__ == "__main__":
             selected_all_results['bir_binary_no_rel'],
             selected_all_results['bir_extended_no_rel'],
         )
+
+    with metrics_comparison_tab:
+        metrics.main_cached(st, selected_inverted_all_results)

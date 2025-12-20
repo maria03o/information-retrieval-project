@@ -77,3 +77,16 @@ def metric_to_dataframe(metrics):
         rows.append((query_id, metric_value))
     df = pd.DataFrame(rows, columns=['query_id', 'metric_value'])
     return df
+
+def inverted_metric_to_dataframe(inverted_metrics):
+    """
+    Convert an inverted metrics dictionary to a pandas DataFrame.
+    :param inverted_metrics: A dictionary of the form {query_id: {model_name: metric_value}}
+    :return : A pandas DataFrame with columns ['query_id', 'model_name', 'metric_value']
+    """
+    rows = []
+    for query_id, model_metrics in inverted_metrics.items():
+        for model_name, metric_value in model_metrics.items():
+            rows.append((query_id, model_name, metric_value))
+    df = pd.DataFrame(rows, columns=['query_id', 'model_name', 'metric_value'])
+    return df

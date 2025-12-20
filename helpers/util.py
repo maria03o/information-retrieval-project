@@ -36,3 +36,17 @@ def get_sub_all_results(all_results, query_ids):
     for model_name, results in all_results.items():
         sub_all_results[model_name] = get_sub_results(results, query_ids)
     return sub_all_results
+
+def get_sub_inverted_all_results(inverted_all_results, query_ids):
+    """
+    Apply get_sub_results to inverted results for all metrics.
+
+    :param inverted_all_results: (dict) {metric_name: {query_id: {model_name: metric_value}}}
+    :param query_ids: iterable of query IDs to extract
+    :return a dictionary mapping metric names to filtered results
+    """
+    sub_inverted_all_results = {}
+    for metric_name, metric_dict in inverted_all_results.items():
+        sub_metric_dict = {qid: metric_dict[qid] for qid in query_ids}
+        sub_inverted_all_results[metric_name] = sub_metric_dict
+    return sub_inverted_all_results

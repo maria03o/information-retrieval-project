@@ -70,12 +70,24 @@ class Result:
         self.rankings = rankings
         self.metrics = metrics
 
+
 def save_all_results(results):
     """
     Save all results to a pickle file.
 
     :param results: dict mapping model names to Result objects
     """
-    with open("results_summary.pkl", "wb") as f:
+    with open("all_results.pkl", "wb") as f:
         pickle.dump(results, f)
+
+def save_inverted_all_results(results):
+    """
+    Save all results to a pickle file.
+
+    :param results: (dict): {metric_name: {query_id: {model_name: metric_value}}}
+    """
+    with open("inverted_all_results.pkl", "wb") as f:
+        pickle.dump(results, f)
+
+
 
