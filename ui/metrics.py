@@ -14,7 +14,7 @@ def display_all_metrics(st, metrics):
     for metric_key, metric_value in metrics.items():
         metric_name = metric_key_to_name[metric_key]
         aggregated_value = sum(metric_value.values()) / len(metric_value)
-        st.write(f"#### {metric_name} (Average over all queries): {aggregated_value:.5f}")
+        st.write(f"#### {metric_name} (Average over all queries) : {aggregated_value:.5f}")
         df = metric_to_dataframe(metric_value)
         st.dataframe(df)
 
