@@ -6,8 +6,8 @@ from .precision import precision, precision_all
 # from .map import mean_average_precision
 # from .interpolated_map import interpolated_map
 # from .r_precision import r_precision
-# from .rr import reciprocal_rank
-# from .dcg import dcg_at_k
+from .rr import reciprocal_rank, reciprocal_rank_all
+from .dcg import dcg_at_k, dcg_at_k_all
 # from .ndcg import ndcg_at_k
 # from .gain import gain
 # from .utils import *

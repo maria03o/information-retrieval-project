@@ -2,7 +2,8 @@
 
 from retrieval_models import run_model
 from evaluation import all_metrics
-from helpers.save import save_all_results, Result, load_all_results
+from helpers.save import save_all_results, Result
+from helpers.load import load_all_results
 from helpers.load import load_doc_term_csv, load_inverted_index_csv, load_preprocessed_queries_csv, load_relevance_csv
 
 
@@ -33,7 +34,7 @@ def main(doc_term, inverted_index, queries, relevance):
     
     save_all_results(results)
 
-if __name__ == "__main__":
+def generate_all_results():
     # Load your data here
     doc_term = load_doc_term_csv('data/doc_term.csv')
     inverted_index = load_inverted_index_csv('data/inverted_index.csv')
@@ -44,3 +45,17 @@ if __name__ == "__main__":
     results = load_all_results()
     for model_name, result in results.items():
         print(f"Model: {model_name}")
+
+def check_results():
+    results = load_all_results()
+    for model_name, result in results.items():
+        print(f"Model: {model_name}")
+        for query_id, ranking in result.rankings.items():
+            print(f" Query ID: {query_id}, Ranking: {ranking[:5]}")  # Print top 5 results for brevity
+            print(f" Precision: {result.metrics.precisions[query_id]}")
+            print(f" Reciprocal Rank: {result.metrics.reciprocal_rank[query_id]}")
+            print(f" DCG@k: {result.metrics.dcg_at_k[query_id]}")
+
+if __name__ == "__main__":
+    # generate_all_results()
+    check_results()

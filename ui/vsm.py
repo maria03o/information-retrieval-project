@@ -4,7 +4,6 @@ from evaluation.utils import all_metrics
 from helpers.save import Result
 from retrieval_models.utils import run_model
 from helpers.to_dataframe import ranking_to_dataframe
-from helpers.util import get_sub_metrics, get_sub_rankings
 from ui.metrics import display_all_metrics
 
 def main(st, doc_term, inverted_index, queries, relevance):

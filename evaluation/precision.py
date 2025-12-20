@@ -30,9 +30,11 @@ def precision_all(rankings, relevant_docs):
     Returns:
         dict: {query_id: precision_value}
     """
-    precisions = {}
+    results = {}
+
     for qid, ranking in rankings.items():
         rel_docs = relevant_docs.get(qid, set())
         p = precision(ranking, rel_docs)
-        precisions[qid] = p
-    return precisions
+        results[qid] = p
+
+    return results

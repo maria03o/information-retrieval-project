@@ -3,6 +3,7 @@ import streamlit as st
 from ui import data, vsm, lsi, bir, language_models
 from helpers.load import load_all_results
 from helpers.util import get_sub_all_results
+from helpers.to_dataframe import queries_to_dataframe
 
 from helpers.load import ( 
     load_relevance_csv, 
@@ -23,6 +24,15 @@ if __name__ == "__main__":
         page_icon=":bar_chart:",
         layout="wide"
     )
+
+
+    # Load all cached results
+    all_results = load_all_results()
+    doc_term = load_doc_term_csv('data/doc_term.csv')
+    inverted_index = load_inverted_index_csv('data/inverted_index.csv')
+    relevance = load_relevance_csv('data/relevance.csv')
+    queries = load_preprocessed_queries_csv('data/queries.csv')
+
     data_tab, vsm_tab, lsi_tab, bir_tab, language_models_tab = st.tabs([
         "Data Exploration",
         "Vector Space Model",
@@ -31,28 +41,32 @@ if __name__ == "__main__":
         "Language Models",
     ])
     
-    doc_term = load_doc_term_csv('data/doc_term.csv')
-    inverted_index = load_inverted_index_csv('data/inverted_index.csv')
-    queries = load_preprocessed_queries_csv('data/queries.csv')
-    relevance = load_relevance_csv('data/relevance.csv')
-    # Load all cached results
-    all_results = load_all_results()
-
-    # Query selection, change it later by adding an interface
-    selected_queries = {}
-    for i in range(1, 3):
-        selected_queries[i] = queries[i]
-    selected_all_results = get_sub_all_results(all_results, selected_queries.keys())
-
 
     with data_tab:
-        data.main(st, doc_term, inverted_index, selected_queries, relevance)
+        df = queries_to_dataframe(queries)
+        selection = st.dataframe(
+            df,
+            on_select="rerun",
+            selection_mode="multi-row",
+            hide_index=True,
+        )
+
+        if not selection.selection.rows:
+            selected_query_ids = df.iloc[:, 0].tolist()
+        else:
+            selected_query_ids = df.iloc[selection.selection.rows, 0].tolist()
+        selected_all_results = get_sub_all_results(all_results, selected_query_ids)
+
+        data.main(st, doc_term, inverted_index, queries, relevance)
+
     with vsm_tab:
         # vsm.main(st, doc_term, inverted_index, selected_queries, relevance)
         vsm.main_cached(st, selected_all_results['vsm'])
+
     with lsi_tab:
         # lsi.main(st, doc_term, inverted_index, selected_queries, relevance)
         lsi.main_cached(st, selected_all_results['lsi'])
+
     with language_models_tab:
         # language_models.main(st, doc_term, inverted_index, selected_queries, relevance)
         language_models.main_cached(
@@ -62,6 +76,7 @@ if __name__ == "__main__":
             selected_all_results['lm_jelinek'],
             selected_all_results['lm_dirichlet'],
         )
+        
     with bir_tab:
         # bir.main(st, doc_term, inverted_index, selected_queries, relevance)
         bir.main_cached(

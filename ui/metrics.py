@@ -12,3 +12,9 @@ def display_all_metrics(st, metrics):
     """
     st.subheader("Precision per Query")
     st.dataframe(metric_to_dataframe(metrics.precisions))
+
+    st.subheader("Reciprocal Rank per Query")
+    st.dataframe(metric_to_dataframe(metrics.reciprocal_rank))
+
+    st.subheader("DCG at k per Query")
+    st.dataframe(metric_to_dataframe(metrics.dcg_at_k))
