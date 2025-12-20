@@ -22,7 +22,7 @@ def reciprocal_rank(ranking, relevant_docs):
             return 1.0 / rank
     
     return 0.0
-def reciprocal_rank_all(model_rankings, relevants):
+def reciprocal_rank_all(rankings, relevant_docs):
     """
     Calculate Reciprocal Rank for all queries.
     
@@ -35,11 +35,9 @@ def reciprocal_rank_all(model_rankings, relevants):
     """
     results = {}
     
-    for qid in sorted(model_rankings.keys()):
-        if qid in relevants:
-            ranking = model_rankings[qid]
-            relevant_docs = relevants[qid]
-            rr = reciprocal_rank(ranking, relevant_docs)
-            results[qid] = rr
+    for qid, ranking in rankings.items():
+        rel_docs = relevant_docs.get(qid, set())
+        p = reciprocal_rank(ranking, rel_docs)
+        results[qid] = p
     
     return results

@@ -20,3 +20,21 @@ def precision(ranking, relevant_docs):
 
     return rel_ret / len(ranked_doc_ids)
 
+def precision_all(rankings, relevant_docs):
+    """
+    Compute precision for all queries.
+
+    Args: 
+        rankings (dict): {query_id: [(doc_id, score), ...]}
+        relevant_docs: (dict): {query_id: set of relevant doc_ids}
+    Returns:
+        dict: {query_id: precision_value}
+    """
+    results = {}
+
+    for qid, ranking in rankings.items():
+        rel_docs = relevant_docs.get(qid, set())
+        p = precision(ranking, rel_docs)
+        results[qid] = p
+
+    return results

@@ -1,5 +1,7 @@
 import os
 import csv
+import pickle
+
 
 def save_doc_term_csv(filepath, term_freqs, tfidf):
     with open(filepath, 'w', newline='', encoding='utf-8') as f:
@@ -60,3 +62,32 @@ def save_rankings_csv(rankings, model_name, output_dir="./rankings"):
                 writer.writerow([qid, rank, doc_id, score])
 
     print(f"Saved rankings to {filepath}")
+
+
+
+class Result:
+    def __init__(self, rankings, metrics):
+        self.rankings = rankings
+        self.metrics = metrics
+
+
+def save_all_results(results):
+    """
+    Save all results to a pickle file.
+
+    :param results: dict mapping model names to Result objects
+    """
+    with open("all_results.pkl", "wb") as f:
+        pickle.dump(results, f)
+
+def save_inverted_all_results(results):
+    """
+    Save all results to a pickle file.
+
+    :param results: (dict): {metric_name: {query_id: {model_name: metric_value}}}
+    """
+    with open("inverted_all_results.pkl", "wb") as f:
+        pickle.dump(results, f)
+
+
+

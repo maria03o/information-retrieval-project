@@ -54,7 +54,7 @@ def main():
     
     # Display results for all queries
     total_dcg = 0.0
-    for qid, dcg_score in results:
+    for qid, dcg_score in results.items():
         print(f"Query {qid}: DCG@20 = {dcg_score:.4f}")
         total_dcg += dcg_score
     
@@ -65,7 +65,7 @@ def main():
     print("=" * 70)
     
     # Show summary statistics
-    dcg_values = [dcg for _, dcg in results]
+    dcg_values = [dcg for _, dcg in results.items()]
     max_dcg = max(dcg_values)
     min_dcg = min(dcg_values)
     
