@@ -1,8 +1,8 @@
 
 
 from copy import deepcopy
-from retrieval_models import run_model
-from evaluation import all_metrics
+from retrieval_models import run_model, model_key_to_name, model_name_to_key
+from evaluation import all_metrics, metric_key_to_name, metric_name_to_key
 from helpers.save import save_all_results, Result, save_inverted_all_results
 from helpers.load import load_all_results, load_inverted_all_results
 from helpers.load import load_doc_term_csv, load_inverted_index_csv, load_preprocessed_queries_csv, load_relevance_csv
@@ -42,38 +42,33 @@ def generate_inverted_all_results(all_results, query_ids):
     """
     empty_query_dict = {qid: {} for qid in query_ids}
     inverted_all_results = {
-        "precision": deepcopy(empty_query_dict),
-        "reciprocal_rank": deepcopy(empty_query_dict),
-        "dcg_at_k": deepcopy(empty_query_dict),
+        metric_key: deepcopy(empty_query_dict) for metric_key in metric_key_to_name.keys()
     }
 
     for model_name, result in all_results.items():
         for query_id in query_ids:
-            inverted_all_results["precision"][query_id][model_name] = result.metrics.precisions[query_id]
-            inverted_all_results["reciprocal_rank"][query_id][model_name] = result.metrics.reciprocal_rank[query_id]
-            inverted_all_results["dcg_at_k"][query_id][model_name] = result.metrics.dcg_at_k[query_id]
+            for metric_name in inverted_all_results.keys():
+                inverted_all_results[metric_name][query_id][model_name] = result.metrics[metric_name][query_id]
     
     save_inverted_all_results(inverted_all_results)
     return inverted_all_results
 
 
 def check_all_results(all_results):
-
     for model_name, result in all_results.items():
         print(f"Model: {model_name}")
         for query_id, ranking in result.rankings.items():
             print(f" Query ID: {query_id}, Ranking: {ranking[:5]}")  # Print top 5 results for brevity
-            print(f" Precision: {result.metrics.precisions[query_id]}")
-            print(f" Reciprocal Rank: {result.metrics.reciprocal_rank[query_id]}")
-            print(f" DCG@k: {result.metrics.dcg_at_k[query_id]}")
+            for metric_key, metric_values in result.metrics.items():
+                print(f"  Metric: {metric_key_to_name[metric_key]}, Value: {metric_values[query_id]}")
 
 def check_inverted_all_results(inverted_all_results):
     for metric_name, queries in inverted_all_results.items():
         print(f"Metric: {metric_name}")
         for query_id in list(queries.keys())[:5]:  # Print first 5 queries for brevity
             print(f" Query ID: {query_id}")
-            for model_name, value in queries[query_id].items():
-                print(f"  Model: {model_name}, Value: {value}")
+            for model_key, value in queries[query_id].items():
+                print(f"  Model: {model_key_to_name[model_key]}, Value: {value}")
 
 def main():
     # Load your data here
@@ -92,5 +87,6 @@ def main():
 
 if __name__ == "__main__":
     # main()
+
     check_all_results(load_all_results())
     check_inverted_all_results(load_inverted_all_results())
