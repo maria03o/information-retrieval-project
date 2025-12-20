@@ -34,3 +34,29 @@ def save_queries_csv(filepath, pre_queries):
         writer.writerow(['query_id', 'terms'])  # header
         for qid, terms in pre_queries.items():
             writer.writerow([qid, ' '.join(terms)])
+
+
+def save_rankings_csv(rankings, model_name, output_dir="./rankings"):
+    """
+    Write rankings to <model_name>.csv
+
+    CSV format:
+    qid,rank,doc_id,score
+
+    Sorted by:
+    - qid (ascending)
+    - rank order already present in rankings (most relevant first)
+    """
+
+    os.makedirs(output_dir, exist_ok=True)
+    filepath = os.path.join(output_dir, f"{model_name}.csv")
+
+    with open(filepath, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["qid", "rank", "doc_id", "score"])
+
+        for qid in sorted(rankings.keys()):
+            for rank, (doc_id, score) in enumerate(rankings[qid], start=1):
+                writer.writerow([qid, rank, doc_id, score])
+
+    print(f"Saved rankings to {filepath}")

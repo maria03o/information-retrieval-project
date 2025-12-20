@@ -68,3 +68,23 @@ def load_relevance_csv(filepath):
             doc_id = row['doc_id']
             rels[qid].add(doc_id)
     return dict(rels)
+
+
+def load_rankings_csv(filepath):
+    """
+    Load rankings CSV: columns = ['qid', 'rank', 'doc_id', 'score']   
+    Returns:
+        rankings[qid] = [(doc_id, score), ...]
+    """
+
+    rankings = defaultdict(list)
+
+    with open(filepath, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            qid = row["qid"]
+            doc_id = row["doc_id"]
+            score = float(row["score"])
+            rankings[qid].append((doc_id, score))
+
+    return dict(rankings)

@@ -1,5 +1,6 @@
 from helpers.load import *
 from retrieval_models import run_model
+from helpers.save import save_rankings_csv
 
 
 def print_top10(model_name, rankings, qid):
@@ -38,10 +39,10 @@ if __name__ == "__main__":
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries,
-        params={"sim": "cosine"},
-        qid=first_qid
+        params={"sim": "cosine"}
     )
     print_top10("VSM", rankings, first_qid)
+    save_rankings_csv(rankings, "vsm")
 
     # ----------------------
     # LSI
@@ -51,10 +52,10 @@ if __name__ == "__main__":
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries,
-        params={"k": 100},
-        qid=first_qid
+        params={"k": 100}
     )
     print_top10("LSI", rankings, first_qid)
+    save_rankings_csv(rankings, "lsi")
 
     # ----------------------
     # BIR Binary (No Relevance)
@@ -63,10 +64,10 @@ if __name__ == "__main__":
         model_name="bir_binary_no_rel",
         inverted_index=inverted_index,
         doc_term=doc_term,
-        queries=queries,
-        qid=first_qid
+        queries=queries
     )
     print_top10("BIR Binary (No Rel)", rankings, first_qid)
+    save_rankings_csv(rankings, "bir_binary_no_relevance")
 
     # ----------------------
     # BIR Extended (No Relevance)
@@ -75,10 +76,10 @@ if __name__ == "__main__":
         model_name="bir_extended_no_rel",
         inverted_index=inverted_index,
         doc_term=doc_term,
-        queries=queries,
-        qid=first_qid
+        queries=queries
     )
     print_top10("BIR Extended (No Rel)", rankings, first_qid)
+    save_rankings_csv(rankings, "bir_extended_no_relevance")
 
     # ----------------------
     # BIR Binary (With Relevance)
@@ -88,10 +89,10 @@ if __name__ == "__main__":
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries,
-        relevance=relevance,
-        qid=first_qid
+        relevance=relevance
     )
     print_top10("BIR Binary (Rel)", rankings, first_qid)
+    save_rankings_csv(rankings, "bir_binary_relevance")
 
     # ----------------------
     # BIR Extended (With Relevance)
@@ -101,10 +102,10 @@ if __name__ == "__main__":
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries,
-        relevance=relevance,
-        qid=first_qid
+        relevance=relevance
     )
     print_top10("BIR Extended (Rel)", rankings, first_qid)
+    save_rankings_csv(rankings, "bir_extended_relevance")
 
     # ----------------------
     # BM25
@@ -114,10 +115,10 @@ if __name__ == "__main__":
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries,
-        params={"k1": 1.5, "b": 0.75},
-        qid=first_qid
+        params={"k1": 1.2, "b": 0.75}
     )
     print_top10("BM25", rankings, first_qid)
+    save_rankings_csv(rankings, "bm25")
 
     # ----------------------
     # Language Models
@@ -126,10 +127,10 @@ if __name__ == "__main__":
         "lm_mle",
         inverted_index,
         doc_term,
-        queries,
-        qid=first_qid
+        queries
     )
     print_top10("LM MLE", rankings, first_qid)
+    save_rankings_csv(rankings, "lm_mle")
 
     rankings = run_model(
         "lm_laplace",
@@ -139,23 +140,23 @@ if __name__ == "__main__":
         qid=first_qid
     )
     print_top10("LM Laplace", rankings, first_qid)
+    save_rankings_csv(rankings, "lm_laplace")
 
     rankings = run_model(
         "lm_jelinek",
         inverted_index,
         doc_term,
         queries,
-        params={"lam": 0.2},
-        qid=first_qid
+        params={"lam": 0.2}
     )
     print_top10("LM Jelinek-Mercer", rankings, first_qid)
+    save_rankings_csv(rankings, "lm_jelinek")
 
     rankings = run_model(
         "lm_dirichlet",
         inverted_index,
         doc_term,
-        queries,
-        qid=first_qid
+        queries
     )
-    print(rankings)
     print_top10("LM Dirichlet", rankings, first_qid)
+    save_rankings_csv(rankings, "lm_dirichlet")
