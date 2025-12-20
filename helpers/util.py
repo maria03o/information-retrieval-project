@@ -1,5 +1,5 @@
 
-from evaluation import Metrics
+from evaluation.utils import get_sub_metrics
 from helpers.save import Result
 
 def get_sub_rankings(rankings, query_ids):
@@ -20,7 +20,7 @@ def get_sub_results(results, query_ids):
     :return a Result object with filtered rankings and metrics
     """
     sub_rankings = get_sub_rankings(results.rankings, query_ids)
-    sub_metrics = results.metrics.get_sub_metrics(query_ids)
+    sub_metrics = get_sub_metrics(results.metrics, query_ids)
     return Result(rankings=sub_rankings, metrics=sub_metrics)
 
 def get_sub_all_results(all_results, query_ids):
