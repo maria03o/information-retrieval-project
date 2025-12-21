@@ -51,6 +51,7 @@ def main_cached(st, mle_results: Result, laplace_results: Result, jelinek_result
     ])
 
     func_cached(mle_tab, mle_results)
+    print(mle_results.rankings)
     func_cached(laplace_tab, laplace_results)
     func_cached(jelinek_mercer_tab, jelinek_results)
     func_cached(dirichlet_tab, dirichlet_results)

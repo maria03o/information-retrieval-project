@@ -90,4 +90,20 @@ def inverted_metric_to_dataframe(inverted_metrics):
     df = pd.DataFrame(rows, columns=['Model Name', 'Metric Value'])
     return df
 
-
+def combined_inverted_metric_to_dataframe(metric_dict):
+    """
+    Combines all model metrics for each query into a single DataFrame.
+    :param metric_dict: (dict) {query_id: {model_name: metric_value}}
+    :return: A pandas DataFrame with columns ['Query ID', 'Model Name 1'...]
+    """
+    rows = []
+    columns = ['Query ID']
+    for query_id, model_metrics in metric_dict.items():
+        row = [query_id]
+        for model_name, metric_value in model_metrics.items():
+            if model_name not in columns:
+                columns.append(model_name)
+            row.append(metric_value)
+        rows.append(row)
+    df = pd.DataFrame(rows, columns=columns)
+    return df
