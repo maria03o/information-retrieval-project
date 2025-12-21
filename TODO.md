@@ -1,0 +1,2 @@
+- fix `mle` scores not shown correctly because of being `inf`
+- add the new implemented metrics to list of metrics and recalculate all results
