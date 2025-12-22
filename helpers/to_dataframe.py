@@ -57,7 +57,7 @@ def ranking_to_dataframe(rankings):
     """
     Convert a rankings dictionary to a pandas DataFrame.
     :param rankings: A dictionary of the form {query_id: [(doc_id, score), ...]}
-    :return : A pandas DataFrame with columns ['query_id', 'doc_id', 'score', 'rank']
+    :return : A pandas DataFrame with columns ['Query ID', 'Doc ID', 'Score']
     """
     rows = []
     for query_id, ranked_docs in rankings.items():

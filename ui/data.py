@@ -1,5 +1,5 @@
 import streamlit as st
-from helpers.save import Result
+from helpers.util import get_sub_relevance
 
 from helpers.load import (
     load_relevance_csv,
@@ -32,7 +32,7 @@ def main(st, doc_term, inverted_index, queries, relevance):
     st.dataframe(inverted_index_to_dataframe(inverted_index))
 
     st.subheader("Relevance Judgments")
-    st.dataframe(relevance_to_dataframe(relevance))
+    st.dataframe(relevance_to_dataframe(get_sub_relevance(relevance, selected_query_ids)))
 
     return selected_query_ids
 

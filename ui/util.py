@@ -2,9 +2,23 @@
 from helpers.to_dataframe import metric_to_dataframe, precision_recall_to_dataframe, ranking_to_dataframe
 from evaluation import metric_key_to_name
 
-def display_rankings(st, rankings):
+
+def highlight_relevant(relevance):
+    def highlight_rows(row):
+        query_id = row["Query ID"]
+        relevant_docs = relevance.get(query_id, set())
+        if row["Doc ID"] in relevant_docs:
+            return ["background-color: #082908"] * len(row)
+        return [""] * len(row)
+    return highlight_rows
+
+
+def display_rankings(st, rankings, relevance):
     st.subheader("Rankings")
-    st.dataframe(ranking_to_dataframe(rankings))
+    df = ranking_to_dataframe(rankings)
+    df = df.style.apply(highlight_relevant(relevance), axis=1)
+    st.dataframe(df)
+
 
 def display_metric(st, metric_key, metric_value):
     """
@@ -28,7 +42,7 @@ def display_metric(st, metric_key, metric_value):
         st.dataframe(df)
 
     with col2:
-        st.line_chart(df.set_index('Query ID'), height=400)
+        st.line_chart(df.set_index('Query ID'))
 
 def display_precision_recall_curve(st, precision_values, recall_values):
     """
@@ -52,6 +66,6 @@ def display_all_metrics(st, metrics):
         display_metric(st, metric_key, metric_value)
     display_precision_recall_curve(st, metrics['precision'], metrics['recall'])
 
-def display_model_ui(st, results):
-    display_rankings(st, results.rankings)
+def display_model_ui(st, results, relevance):
+    display_rankings(st, results.rankings, relevance)
     display_all_metrics(st, results.metrics)

@@ -52,3 +52,12 @@ def get_sub_inverted_all_results(inverted_all_results, query_ids):
         sub_inverted_all_results[metric_name] = sub_metric_dict
     return sub_inverted_all_results
 
+def get_sub_relevance(relevance, query_ids):
+    """
+    Extract a sub-dictionary from the relevance judgments for the specified query IDs.
+
+    :param relevance: (dict) {query_id: {doc_ids}}
+    :param query_ids: iterable of query IDs to extract
+    :return: (dict) {query_id: {doc_ids}} with only the specified query IDs
+    """
+    return {qid: relevance[qid] for qid in query_ids}

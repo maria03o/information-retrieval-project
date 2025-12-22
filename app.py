@@ -1,9 +1,8 @@
 
 import streamlit as st
-from ui import data, metrics
+from ui import data, metrics, util
 from helpers.load import load_all_results, load_inverted_all_results
 from helpers.util import get_sub_all_results, get_sub_inverted_all_results
-from ui.util import display_model_ui
 
 from helpers.load import ( 
     load_relevance_csv, 
@@ -49,6 +48,9 @@ if __name__ == "__main__":
         selected_all_results = get_sub_all_results(all_results, selected_query_ids)
         selected_inverted_all_results = get_sub_inverted_all_results(inverted_all_results, selected_query_ids)
 
+    def display_model_ui(st, results):
+        util.display_model_ui(st, results, relevance)
+
     with vsm_tab:
         display_model_ui(st, selected_all_results['vsm'])
 
@@ -91,3 +93,4 @@ if __name__ == "__main__":
 
     with metrics_comparison_tab:
         metrics.main(st, selected_inverted_all_results)
+    
