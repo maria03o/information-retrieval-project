@@ -1,66 +1,120 @@
- # evaluation/ndcg.py
+# evaluation/ndcg.py
 import math
-from evaluation.dcg import dcg_at_k
 
-def ideal_dcg_at_k(ranking, k=20):
+
+def ideal_dcg_at_k(ranking, relevant_docs, k=20):
     """
-    Compute Ideal DCG@k (IDCG@k).
+    Compute Ideal DCG@k (IDCG@k) by reordering ranking based on relevance.
     
-    Ideal ranking is achieved by sorting documents by their retrieval scores in descending order.
-    Formula: IDCG_k = score_1 + sum(score_i / log2(i)) for i from 2 to k
+    Strategy: 
+    1. Place all RELEVANT documents at the TOP (sorted by score, descending)
+    2. Place NON-RELEVANT documents below (their contribution is 0)
+    3. Calculate DCG: only RELEVANT docs add their scores, NON-RELEVANT contribute 0
+    
+    Formula: IDCG_k = sum(score_i / log2(i)) for relevant docs only
     
     Args:
-        ranking (list of tuples): [(doc_id, score), ...] in ranked order
+        ranking (list of tuples): [(doc_id, score), ...] original ranking
+        relevant_docs (set or list): Set of relevant document IDs
         k (int): Cutoff position (default=20)
     
     Returns:
-        float: IDCG@k value
+        float: IDCG@k value (sum of scores for relevant docs only, in ideal positions)
     """
-    if not ranking:
+    if not ranking or not relevant_docs:
         return 0.0
     
-    # Sort by score in descending order to get ideal ranking
-    sorted_ranking = sorted(ranking, key=lambda x: x[1], reverse=True)
+    # Separate relevant and non-relevant documents
+    relevant = [(doc_id, score) for doc_id, score in ranking 
+                if doc_id in relevant_docs]
+    non_relevant = [(doc_id, score) for doc_id, score in ranking 
+                    if doc_id not in relevant_docs]
     
+    # Sort relevant docs by score (descending) - place best relevant docs first
+    relevant_sorted = sorted(relevant, key=lambda x: x[1], reverse=True)
+    
+    # Ideal ranking: relevant docs first (sorted by score), then non-relevant
+    ideal_ranking = relevant_sorted + non_relevant
+    
+    # Calculate IDCG: only RELEVANT docs contribute their scores
     idcg = 0.0
     
-    for rank, (doc_id, score) in enumerate(sorted_ranking[:k], start=1):
-        if rank == 1:  # Position 1
-            idcg += score
-        else:  # Position 2 to k
-            idcg += score / math.log2(rank)
+    for rank, (doc_id, score) in enumerate(ideal_ranking[:k], start=1):
+        # Only add to IDCG if document is relevant
+        if doc_id in relevant_docs:
+            if rank == 1:
+                idcg += score
+            else:
+                idcg += score / math.log2(rank)
+        # Non-relevant docs contribute 0, so skip them
     
     return idcg
 
 
-def ndcg_at_k(ranking, k=20):
+def dcg_at_k(ranking, relevant_docs, k=20):
     """
-    Compute Normalized Discounted Cumulative Gain at k for a single query.
+    Compute DCG@k from ACTUAL ranking using SCORES.
     
-    NDCG@k = DCG@k / IDCG@k
+    ONLY relevant documents contribute their scores.
+    Non-relevant documents contribute 0.
     
-    Formula for DCG: DCG_k = score_1 + sum(score_i / log2(i)) for i from 2 to k
-    where score_i is the retrieval score of document at position i
+    Formula: DCG_k = sum(score_i / log2(i)) for relevant docs only
     
     Args:
         ranking (list of tuples): [(doc_id, score), ...] in ranked order
+        relevant_docs (set or list): Set of relevant document IDs (for reference only)
+        k (int): Cutoff position (default=20)
+    
+    Returns:
+        float: DCG@k value (sum of scores for relevant docs only)
+    """
+    if not ranking:
+        return 0.0
+    
+    # Calculate DCG: only relevant documents contribute their scores
+    dcg = 0.0
+    
+    for rank, (doc_id, score) in enumerate(ranking[:k], start=1):
+        # Only add to DCG if document is relevant
+        if doc_id in relevant_docs:
+            if rank == 1:  # Position 1 (no log division)
+                dcg += score
+            else:  # Positions 2 to k
+                dcg += score / math.log2(rank)
+        # Non-relevant docs contribute 0, so skip them
+    
+    return dcg
+
+
+def ndcg_at_k(ranking, relevant_docs, k=20):
+    """
+    Compute Normalized DCG@k using SCORE-BASED approach.
+    
+    DCG: Uses actual ranking with retrieval scores
+    IDCG: Uses reordered ranking (relevant docs at top) with their scores
+    NDCG: DCG / IDCG
+    
+    This measures: "How well did you rank relevant documents 
+    compared to placing them at the top?"
+    
+    Args:
+        ranking (list of tuples): [(doc_id, score), ...] in ranked order
+        relevant_docs (set or list): Set of relevant document IDs
         k (int): Cutoff position (default=20)
     
     Returns:
         float: NDCG@k value (between 0 and 1)
     """
-    if not ranking:
+    if not ranking or not relevant_docs:
         return 0.0
     
-    # Calculate DCG@k
-    dcg = 0.0
+    # Calculate DCG using actual ranking and scores
+    dcg = dcg_at_k(ranking, relevant_docs, k)
     
-    dcg = dcg_at_k(ranking,k)
+    # Calculate IDCG using reordered ranking (relevant docs at top) and their scores
+    idcg = ideal_dcg_at_k(ranking, relevant_docs, k)
     
-    # Calculate IDCG@k
-    idcg = ideal_dcg_at_k(ranking, k)
-    
-    # Calculate NDCG@k
+    # Calculate NDCG
     if idcg == 0.0:
         return 0.0
     
@@ -68,12 +122,13 @@ def ndcg_at_k(ranking, k=20):
     return min(1.0, max(0.0, ndcg))
 
 
-def ndcg_at_k_all(model_rankings, k=20):
+def ndcg_at_k_all(model_rankings, relevant_docs_per_query, k=20):
     """
-    Calculate NDCG@k for all queries.
+    Calculate NDCG@k for all queries using SCORE-BASED approach.
     
     Args:
         model_rankings (dict): {query_id: [(doc_id, score), ...]} for all queries
+        relevant_docs_per_query (dict): {query_id: set of relevant doc_ids} for all queries
         k (int): Cutoff position (default=20)
     
     Returns:
@@ -82,24 +137,26 @@ def ndcg_at_k_all(model_rankings, k=20):
     results = {}
     
     for qid, ranking in model_rankings.items():
-        ndcg = ndcg_at_k(ranking, k)
+        relevant_docs = relevant_docs_per_query.get(qid, set())
+        ndcg = ndcg_at_k(ranking, relevant_docs, k)
         results[qid] = ndcg
     
     return results
 
 
-def mean_ndcg_at_k(model_rankings, k=20):
+def mean_ndcg_at_k(model_rankings, relevant_docs_per_query, k=20):
     """
-    Calculate Mean NDCG@k across all queries.
+    Calculate Mean NDCG@k across all queries using SCORE-BASED approach.
     
     Args:
         model_rankings (dict): {query_id: [(doc_id, score), ...]} for all queries
+        relevant_docs_per_query (dict): {query_id: set of relevant doc_ids} for all queries
         k (int): Cutoff position (default=20)
     
     Returns:
         float: Mean NDCG@k value (between 0 and 1)
     """
-    ndcg_scores = ndcg_at_k_all(model_rankings, k)
+    ndcg_scores = ndcg_at_k_all(model_rankings, relevant_docs_per_query, k)
     
     if not ndcg_scores:
         return 0.0
@@ -107,14 +164,15 @@ def mean_ndcg_at_k(model_rankings, k=20):
     return sum(ndcg_scores.values()) / len(ndcg_scores)
 
 
-def ndcg_at_k_first_n_queries(model_rankings, k=20, n=10):
+def ndcg_at_k_first_n_queries(model_rankings, relevant_docs_per_query, k=20, n=10):
     """
-    Calculate NDCG@k for first N queries and return both dict and mean.
+    Calculate NDCG@k for first N queries using SCORE-BASED approach.
     
-      Calculate nDCG@20 for queries I1-I10 to compute gain(%).
+    For LAB 5: Calculate nDCG@20 for queries I1-I10 to compute gain(%).
     
     Args:
         model_rankings (dict): {query_id: [(doc_id, score), ...]} for all queries
+        relevant_docs_per_query (dict): {query_id: set of relevant doc_ids} for all queries
         k (int): Cutoff position (default=20)
         n (int): Number of first queries (default=10)
     
@@ -128,7 +186,8 @@ def ndcg_at_k_first_n_queries(model_rankings, k=20, n=10):
     
     for qid in query_ids:
         ranking = model_rankings[qid]
-        ndcg = ndcg_at_k(ranking, k)
+        relevant_docs = relevant_docs_per_query.get(qid, set())
+        ndcg = ndcg_at_k(ranking, relevant_docs, k)
         ndcg_dict[qid] = ndcg
     
     mean_ndcg = sum(ndcg_dict.values()) / len(ndcg_dict) if ndcg_dict else 0.0
