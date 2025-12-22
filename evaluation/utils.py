@@ -48,5 +48,5 @@ def all_metrics(rankings, relevant_docs):
     metrics['recall_at_k'] = recall_at_k_all(rankings, relevant_docs)
     metrics['reciprocal_rank'] = reciprocal_rank_all(rankings, relevant_docs)
     metrics['f1_score'] = f1_score_all(rankings, relevant_docs)
-    metrics['dcg_at_k'] = dcg_at_k_all(rankings)
+    metrics['dcg_at_k'] = dcg_at_k_all(rankings, k=20)
     return metrics

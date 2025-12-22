@@ -3,12 +3,12 @@ from helpers.to_dataframe import metric_to_dataframe, precision_recall_to_datafr
 from evaluation import metric_key_to_name
 
 
-def highlight_relevant(relevance):
+def highlight_relevant(relevance, color):
     def highlight_rows(row):
         query_id = row["Query ID"]
         relevant_docs = relevance.get(query_id, set())
         if row["Doc ID"] in relevant_docs:
-            return ["background-color: #082908"] * len(row)
+            return [f"background-color: {color}"] * len(row)
         return [""] * len(row)
     return highlight_rows
 
@@ -16,7 +16,11 @@ def highlight_relevant(relevance):
 def display_rankings(st, rankings, relevance):
     st.subheader("Rankings")
     df = ranking_to_dataframe(rankings)
-    df = df.style.apply(highlight_relevant(relevance), axis=1)
+    # if st.get_option("theme.base") == "dark":
+    color = "#082908"
+    # else:
+        # color = "#84dc84"
+    df = df.style.apply(highlight_relevant(relevance, color), axis=1)
     st.dataframe(df)
 
 
