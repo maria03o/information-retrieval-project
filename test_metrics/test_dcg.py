@@ -13,7 +13,7 @@ def main():
     
     # Load relevants
     print("Loading relevant documents...")
-    relevants = load_relevants('../data/relevance.csv')
+    relevants = load_relevants('Projet-RI/data/relevance.csv')
     print(f"✓ Loaded relevants for {len(relevants)} queries\n")
     
     # Load rankings from one model (using BM25 as example)
