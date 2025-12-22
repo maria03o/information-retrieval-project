@@ -13,7 +13,7 @@ def main():
     
     # Load relevants
     print("Loading relevant documents...")
-    relevants = load_relevants('../data/relevance.csv')
+    relevants = load_relevants('./data/relevance.csv')
     print(f"✓ Loaded relevants for {len(relevants)} queries\n")
     
     # Load rankings from one model (using LSI as example)
@@ -66,7 +66,7 @@ def main():
     print("=" * 70)
     
     results = reciprocal_rank_all(model_rankings, relevants)
-    
+    print(results)
     # Display results for all queries
     total_rr = 0.0
     for qid, rr_score in results.items():

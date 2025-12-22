@@ -1,4 +1,5 @@
-from evaluation.map import recall_at_rank , precision_at_rank
+from . import recall_at_k , precision_at_k
+
 def interpolated_avg_precision(ranking,relevant_docs):
     """
     compute interpolated avg precision for a single query 
@@ -18,8 +19,8 @@ def interpolated_avg_precision(ranking,relevant_docs):
     ranked_doc_ids = [doc_id for doc_id , _ in ranking]
 
     for rank in range(1,len(ranking)+1):
-        recall = recall_at_rank(ranking , relevant_docs , rank)
-        precision = precision_at_rank(ranking,relevant_docs,rank)
+        recall = recall_at_k(ranking , relevant_docs , rank)
+        precision = precision_at_k(ranking,relevant_docs,rank)
         recall_precision_pairs.append((recall,precision))
 
     interpolated_precisions = []     
@@ -31,11 +32,6 @@ def interpolated_avg_precision(ranking,relevant_docs):
                 max_p = max(max_p,precision)
         interpolated_precisions.append(max_p)
     return sum(interpolated_precisions)/len(interpolated_precisions)
-
-
-
-
-
 
 
 def interpolated_ap_all(rankings , relevant_docs_per_q):
@@ -60,14 +56,6 @@ def interpolated_ap_all(rankings , relevant_docs_per_q):
     return iaps
 
 
-
-
-
-
-
-
-
-
 def interpolated_mean_avg_precision(rankings,relevant_docs_per_q):
     """
     compute interpolated mean avrg precision across multiple queries
@@ -82,7 +70,3 @@ def interpolated_mean_avg_precision(rankings,relevant_docs_per_q):
         return 0.0 
     iaps = interpolated_ap_all(rankings,relevant_docs_per_q)
     return sum(iaps.values())/len(iaps) if iaps else 0.0 
-
- 
-    
-

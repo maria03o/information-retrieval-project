@@ -1,47 +1,41 @@
-def precision_at_rank(ranking,relevant_docs,rank):
-  """
-  compute precision at a specific rank position 
-  args : 
-    ranking 
-    relevant_docs 
-    rank
-  returns : 
-    float : precision   
+from . import precision_at_k, recall_at_k
+# def precision_at_rank(ranking, relevant_docs, rank):
+#   """
+#   compute precision at a specific rank position 
+#   args : 
+#     ranking 
+#     relevant_docs 
+#     rank
+#   returns : 
+#     float : precision   
   
-  """
-  if rank <=0 or rank > len(ranking):
-     return 0.0
-  ranked_doc_ids = [doc_id for doc_id , _ in ranking[:rank]]
-  rel_ret = sum(1 for doc_id in ranked_doc_ids if doc_id in relevant_docs)
-  return rel_ret/rank 
+#   """
+#   if rank <=0 or rank > len(ranking):
+#      return 0.0
+#   ranked_doc_ids = [doc_id for doc_id , _ in ranking[:rank]]
+#   rel_ret = sum(1 for doc_id in ranked_doc_ids if doc_id in relevant_docs)
+#   return rel_ret/rank 
 
 
+# def recall_at_rank(ranking, relevant_docs, rank):
+#    """
+#    compute recall at a specific position 
+#    args : 
+#      ranking 
+#      relevant_docs 
+#      rank 
+#     return :
+#      float : recall at a rank position 
+#    """
+#    if not relevant_docs :
+#       return 0.0 
+#    if rank <= 0 or rank>len(ranking) : 
+#       rank = len(ranking)
+#    ranked_doc_ids = [doc_id for doc_id , _ in ranking[:rank]]
+#    rel_ret = sum(1 for doc_id in ranked_doc_ids if doc_id in relevant_docs)
+#    return rel_ret/len(relevant_docs)
 
-
-
-def recall_at_rank(ranking,relevant_docs , rank):
-   """
-   compute recall at a specific position 
-   args : 
-     ranking 
-     relevant_docs 
-     rank 
-    return :
-     float : recall at a rank position 
-   """
-   if not relevant_docs :
-      return 0.0 
-   if rank <= 0 or rank>len(ranking) : 
-      rank = len(ranking)
-   ranked_doc_ids = [doc_id for doc_id , _ in ranking[:rank]]
-   rel_ret = sum(1 for doc_id in ranked_doc_ids if doc_id in relevant_docs)
-   return rel_ret/len(relevant_docs)
-
-
-
-
-
-def avg_precision(ranking,relevant_docs):
+def avg_precision(ranking, relevant_docs):
    """
    compute avg precision (AP) for a single query 
    process : 
@@ -62,16 +56,13 @@ def avg_precision(ranking,relevant_docs):
    num_relevant_found = 0 
    for rank , doc_id in enumerate(ranked_doc_ids,start=1):
       if doc_id in relevant_docs:
-         precision_at_pos = precision_at_rank(ranking,relevant_docs,rank)
+         precision_at_pos = precision_at_k(ranking, relevant_docs, rank)
          precision_sum += precision_at_pos
          num_relevant_found +=1 
    return precision_sum/len(relevant_docs) 
 
 
-
-
-
-def ap_all(rankings ,relevant_docs_per_q):
+def ap_all(rankings, relevant_docs_per_q):
    """
    compute avg precision for all queries 
    args : 
@@ -91,7 +82,7 @@ def ap_all(rankings ,relevant_docs_per_q):
    return aps
 
 
-def mean_avg_precision(rankings,relevant_docs_per_q):
+def mean_avg_precision(rankings, relevant_docs_per_q):
    """
    compute MAP acorss multiple queries
    args : 
@@ -104,12 +95,3 @@ def mean_avg_precision(rankings,relevant_docs_per_q):
       return 0.0 
    aps = ap_all(rankings,relevant_docs_per_q)
    return sum(aps.values())/len(aps) if aps else 0.0 
-
-
-
-
-      
-
-
- 
-

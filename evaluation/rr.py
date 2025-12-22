@@ -22,6 +22,8 @@ def reciprocal_rank(ranking, relevant_docs):
             return 1.0 / rank
     
     return 0.0
+
+
 def reciprocal_rank_all(rankings, relevant_docs):
     """
     Calculate Reciprocal Rank for all queries.

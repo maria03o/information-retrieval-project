@@ -20,6 +20,7 @@ def precision(ranking, relevant_docs):
 
     return rel_ret / len(ranked_doc_ids)
 
+
 def precision_all(rankings, relevant_docs):
     """
     Compute precision for all queries.

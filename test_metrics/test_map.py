@@ -1,12 +1,12 @@
 import os , sys 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from evaluation.map import (
- avg_precision,
+from evaluation import (
+    avg_precision,
     ap_all,
     mean_avg_precision,
 )
-from evaluation.interpolated_map import (
+from evaluation import (
     interpolated_ap_all,
     interpolated_avg_precision,
     interpolated_mean_avg_precision
@@ -30,14 +30,14 @@ def test_map_single_query():
     print(" test avg precision (AP) for a single query")
     print("="*50)
 
-    doc_term = load_doc_term_csv('Projet-RI/data/doc_term.csv')
-    inverted_index = load_inverted_index_csv('Projet-RI/data/inverted_index.csv')
-    queries = load_preprocessed_queries_csv('Projet-RI/data/queries.csv')
-    relevance = load_relevance_csv('Projet-RI/data/relevance.csv')
+    doc_term = load_doc_term_csv('./data/doc_term.csv')
+    inverted_index = load_inverted_index_csv('./data/inverted_index.csv')
+    queries = load_preprocessed_queries_csv('./data/queries.csv')
+    relevance = load_relevance_csv('./data/relevance.csv')
 
 
     rankings = run_model(
-        model_name="lm_dirichlet",
+        model_name="vsm",
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries
@@ -60,14 +60,14 @@ def test_ap_all():
     print("test ap for all q")
     print("="*50)
 
-    doc_term = load_doc_term_csv('Projet-RI/data/doc_term.csv')
-    inverted_index = load_inverted_index_csv('Projet-RI/data/inverted_index.csv')
-    queries = load_preprocessed_queries_csv('Projet-RI/data/queries.csv')
-    relevance = load_relevance_csv('Projet-RI/data/relevance.csv')
+    doc_term = load_doc_term_csv('./data/doc_term.csv')
+    inverted_index = load_inverted_index_csv('./data/inverted_index.csv')
+    queries = load_preprocessed_queries_csv('./data/queries.csv')
+    relevance = load_relevance_csv('./data/relevance.csv')
 
     # Run a model
     rankings = run_model(
-        model_name="lm_dirichlet",
+        model_name="vsm",
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries
@@ -89,14 +89,14 @@ def test_mean_average_precision():
     print("=" * 60)
     
     # Load actual data
-    doc_term = load_doc_term_csv('Projet-RI/data/doc_term.csv')
-    inverted_index = load_inverted_index_csv('Projet-RI/data/inverted_index.csv')
-    queries = load_preprocessed_queries_csv('Projet-RI/data/queries.csv')
-    relevance = load_relevance_csv('Projet-RI/data/relevance.csv')
+    doc_term = load_doc_term_csv('./data/doc_term.csv')
+    inverted_index = load_inverted_index_csv('./data/inverted_index.csv')
+    queries = load_preprocessed_queries_csv('./data/queries.csv')
+    relevance = load_relevance_csv('./data/relevance.csv')
 
     # Run a model
     rankings = run_model(
-        model_name="lm_dirichlet",
+        model_name="vsm",
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries
@@ -105,7 +105,7 @@ def test_mean_average_precision():
     # Calculate MAP
     map_score = mean_avg_precision(rankings, relevance)
     
-    print(f"Model: LM Dirichlet")
+    print(f"Model: VSM")
     print(f"Mean Average Precision (MAP): {map_score:.4f}")
     print()  
 
@@ -124,7 +124,7 @@ def test_interpolated_ap_single_query():
 
     # Run a model
     rankings = run_model(
-        model_name="lm_dirichlet",
+        model_name="vsm",
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries
@@ -154,7 +154,7 @@ def test_interpolated_map():
 
     # Run a model
     rankings = run_model(
-        model_name="lm_dirichlet",
+        model_name="vsm",
         inverted_index=inverted_index,
         doc_term=doc_term,
         queries=queries
@@ -163,7 +163,7 @@ def test_interpolated_map():
     # Calculate Interpolated MAP
     imap_score = interpolated_mean_avg_precision(rankings, relevance)
     
-    print(f"Model: LM Dirichlet")
+    print(f"Model: VSM")
     print(f"Interpolated Mean Average Precision (Interpolated MAP): {imap_score:.4f}")
     print()
 
