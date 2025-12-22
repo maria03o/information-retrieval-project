@@ -107,3 +107,17 @@ def combined_inverted_metric_to_dataframe(metric_dict):
         rows.append(row)
     df = pd.DataFrame(rows, columns=columns)
     return df
+
+def precision_recall_to_dataframe(precision_dict, recall_dict):
+    """
+    Convert precision and recall dictionaries to a pandas DataFrame for plotting.
+    :param precision_dict: A dictionary of the form {query_id: precision_value}
+    :param recall_dict: A dictionary of the form {query_id: recall_value}
+    :return : A pandas DataFrame with columns ['Recall', 'Precision']
+    """
+
+    df = pd.DataFrame({
+        'Precision': precision_dict,
+        'Recall': recall_dict
+    }).set_index("Recall")
+    return df

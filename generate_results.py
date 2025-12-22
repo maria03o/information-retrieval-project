@@ -1,8 +1,8 @@
 
 
 from copy import deepcopy
-from retrieval_models import run_model, model_key_to_name, model_name_to_key
-from evaluation import all_metrics, metric_key_to_name, metric_name_to_key
+from retrieval_models import run_model, model_key_to_name
+from evaluation import all_metrics, metric_key_to_name 
 from helpers.save import save_all_results, Result, save_inverted_all_results
 from helpers.load import load_all_results, load_inverted_all_results
 from helpers.load import load_doc_term_csv, load_inverted_index_csv, load_preprocessed_queries_csv, load_relevance_csv
@@ -15,23 +15,17 @@ def generate_results(model_name, doc_term, inverted_index, queries, relevance):
         doc_term=doc_term,
         queries=queries
     )
+    print("Calculated rankings.")
     metrics = all_metrics(rankings, relevance)
+    print("Calculated metrics.")
     return Result(rankings, metrics)
 
 def generate_all_results(doc_term, inverted_index, queries, relevance):
     results = {}
-    
-    results["vsm"] = generate_results("vsm", doc_term, inverted_index, queries, relevance)
-    results["lsi"] = generate_results("lsi", doc_term, inverted_index, queries, relevance)
-    results["lm_mle"] = generate_results("lm_mle", doc_term, inverted_index, queries, relevance)
-    results["lm_laplace"] = generate_results("lm_laplace", doc_term, inverted_index, queries, relevance)
-    results["lm_jelinek"] = generate_results("lm_jelinek", doc_term, inverted_index, queries, relevance)
-    results["lm_dirichlet"] = generate_results("lm_dirichlet", doc_term, inverted_index, queries, relevance)
-    results["bir_binary_no_rel"] = generate_results("bir_binary_no_rel", doc_term, inverted_index, queries, relevance)
-    results["bir_binary_rel"] = generate_results("bir_binary_rel", doc_term, inverted_index, queries, relevance)
-    results["bir_extended_rel"] = generate_results("bir_extended_rel", doc_term, inverted_index, queries, relevance)
-    results["bir_extended_no_rel"] = generate_results("bir_extended_no_rel", doc_term, inverted_index, queries, relevance)
-    results["bm25"] = generate_results("bm25", doc_term, inverted_index, queries, relevance)
+    for model_key in model_key_to_name.keys():
+        print(f"*Generating results for model: {model_key_to_name[model_key]}...")
+        results[model_key] = generate_results(model_key, doc_term, inverted_index, queries, relevance)
+        print(f"{model_key_to_name[model_key]} done.")
     
     save_all_results(results)
     return results
@@ -86,7 +80,7 @@ def main():
     check_inverted_all_results(inverted_all_results)
 
 if __name__ == "__main__":
-    # main()
+    main()
 
-    check_all_results(load_all_results())
-    check_inverted_all_results(load_inverted_all_results())
+    # check_all_results(load_all_results())
+    # check_inverted_all_results(load_inverted_all_results())

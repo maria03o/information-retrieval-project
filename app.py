@@ -1,8 +1,9 @@
 
 import streamlit as st
-from ui import data, vsm, lsi, bir, language_models, metrics
+from ui import data, metrics
 from helpers.load import load_all_results, load_inverted_all_results
 from helpers.util import get_sub_all_results, get_sub_inverted_all_results
+from ui.util import display_model_ui
 
 from helpers.load import ( 
     load_relevance_csv, 
@@ -41,7 +42,6 @@ if __name__ == "__main__":
         "Language Models",
         "Mertrics Comparison",
     ])
-    
 
     with data_tab:
         selected_query_ids = data.main(st, doc_term, inverted_index, queries, relevance)
@@ -50,28 +50,44 @@ if __name__ == "__main__":
         selected_inverted_all_results = get_sub_inverted_all_results(inverted_all_results, selected_query_ids)
 
     with vsm_tab:
-        vsm.main_cached(st, selected_all_results['vsm'])
+        display_model_ui(st, selected_all_results['vsm'])
 
     with lsi_tab:
-        lsi.main_cached(st, selected_all_results['lsi'])
+        display_model_ui(st, selected_all_results['lsi'])
 
     with language_models_tab:
-        language_models.main_cached(
-            st,
-            selected_all_results['lm_mle'],
-            selected_all_results['lm_laplace'],
-            selected_all_results['lm_jelinek'],
-            selected_all_results['lm_dirichlet'],
-        )
+        mle_tab, laplace_tab, jelinek_tab, dirichlet_tab = st.tabs([
+            "Maximum Likelihood Estimation",
+            "Laplace Smoothing",
+            "Jelinek-Mercer Smoothing",
+            "Dirichlet Smoothing",
+        ])
+
+        with mle_tab:
+            display_model_ui(st, selected_all_results['lm_mle'])
+        with laplace_tab:
+            display_model_ui(st, selected_all_results['lm_laplace'])
+        with jelinek_tab:
+            display_model_ui(st, selected_all_results['lm_jelinek'])
+        with dirichlet_tab:
+            display_model_ui(st, selected_all_results['lm_dirichlet'])
 
     with bir_tab:
-        bir.main_cached(
-            st,
-            selected_all_results['bir_binary_rel'],
-            selected_all_results['bir_extended_rel'],
-            selected_all_results['bir_binary_no_rel'],
-            selected_all_results['bir_extended_no_rel'],
-        )
+        classic_bir_tab, extended_bir_tab, classic_bir_no_rel_tab, extended_bir_no_rel_tab = st.tabs([
+            "Classic Binary Independence Model",
+            "Extended Binary Independence Model",
+            "Classic BIR - without relevance data",
+            "Extended BIR - without relevance data",
+        ])
+
+        with classic_bir_tab:
+            display_model_ui(st, selected_all_results['bir_binary_rel'])
+        with extended_bir_tab:
+            display_model_ui(st, selected_all_results['bir_extended_rel'])
+        with classic_bir_no_rel_tab:
+            display_model_ui(st, selected_all_results['bir_binary_no_rel'])
+        with extended_bir_no_rel_tab:
+            display_model_ui(st, selected_all_results['bir_extended_no_rel'])
 
     with metrics_comparison_tab:
-        metrics.main_cached(st, selected_inverted_all_results)
+        metrics.main(st, selected_inverted_all_results)
