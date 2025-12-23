@@ -12,7 +12,8 @@ metric_key_to_name = {
     'recall_at_k': 'Recall at k',
     'reciprocal_rank': 'Reciprocal Rank',
     'f1_score': 'F1 Score',
-    'dcg_at_k': 'DCG at k',
+    'dcg_at_20': 'DCG at 20',
+    'ndcg_at_20': 'NDCG at 20',
 }
 metric_name_to_key = {v: k for k, v in metric_key_to_name.items()}
 
@@ -48,5 +49,6 @@ def all_metrics(rankings, relevant_docs):
     metrics['recall_at_k'] = recall_at_k_all(rankings, relevant_docs)
     metrics['reciprocal_rank'] = reciprocal_rank_all(rankings, relevant_docs)
     metrics['f1_score'] = f1_score_all(rankings, relevant_docs)
-    metrics['dcg_at_k'] = dcg_at_k_all(rankings, k=20)
+    metrics['dcg_at_20'] = dcg_at_k_all(rankings, k=20)
+    metrics['ndcg_at_20'] = ndcg_at_k_all(rankings, relevant_docs, k=20)
     return metrics

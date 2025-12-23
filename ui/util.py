@@ -11,8 +11,6 @@ def highlight_relevant(relevance, color):
             return [f"background-color: {color}"] * len(row)
         return [""] * len(row)
     return highlight_rows
-
-
 def display_rankings(st, rankings, relevance):
     st.subheader("Rankings")
     df = ranking_to_dataframe(rankings)

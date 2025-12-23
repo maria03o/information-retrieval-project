@@ -11,7 +11,7 @@ from .interpolated_map import interpolated_avg_precision, interpolated_mean_avg_
 from .r_precision import r_precision, r_precision_all
 from .rr import reciprocal_rank, reciprocal_rank_all
 from .dcg import dcg_at_k, dcg_at_k_all
-# from .ndcg import ndcg_at_k
-# from .gain import gain
+from .ndcg import ndcg_at_k, ndcg_at_k_all
+from .gain import gain
 # from .utils import *
 from .utils import all_metrics, metric_key_to_name, metric_name_to_key
