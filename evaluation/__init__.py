@@ -3,8 +3,8 @@ from .recall import recall, recall_all
 from .f1 import f1_score, f1_score_all
 from .precision_at_k import precision_at_k, precision_at_k_all
 from .recall_at_k import recall_at_k, recall_at_k_all
-# from .precision_recall_curve import precision_recall_curve
-# from .interpolated_precision_recall_curve import interpolated_precision_recall_curve
+from .precision_recall_curve import precision_recall_curve
+from .interpolated_precision_recall_curve import interpolated_precision_recall_curve
 from .map import mean_avg_precision, avg_precision, ap_all
 from .interpolated_map import interpolated_avg_precision, interpolated_mean_avg_precision, interpolated_ap_all
 # from .interpolated_map import interpolated_map
