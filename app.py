@@ -75,11 +75,12 @@ if __name__ == "__main__":
             display_model_ui(st, selected_all_results['lm_dirichlet'])
 
     with bir_tab:
-        classic_bir_tab, extended_bir_tab, classic_bir_no_rel_tab, extended_bir_no_rel_tab = st.tabs([
+        classic_bir_tab, extended_bir_tab, classic_bir_no_rel_tab, extended_bir_no_rel_tab, bm25_tab = st.tabs([
             "Classic Binary Independence Model",
             "Extended Binary Independence Model",
             "Classic BIR - without relevance data",
             "Extended BIR - without relevance data",
+            "BM25",
         ])
 
         with classic_bir_tab:
@@ -90,6 +91,8 @@ if __name__ == "__main__":
             display_model_ui(st, selected_all_results['bir_binary_no_rel'])
         with extended_bir_no_rel_tab:
             display_model_ui(st, selected_all_results['bir_extended_no_rel'])
+        with bm25_tab:
+            display_model_ui(st, selected_all_results['bm25'])
 
     with metrics_comparison_tab:
         metrics.main(st, selected_inverted_all_results)
